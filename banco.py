@@ -6,17 +6,10 @@ from datetime import datetime
 from decimal import Decimal
 
 
-# =========================================================
-# EXCEPCIONES DEL BANCO (mensajes listos para el usuario)
-# =========================================================
 class ErrorBancario(Exception):
     pass
 
 
-# =========================================================
-# ACCESO A DATOS (único que conoce SQLite)
-# El dinero se guarda en centavos (enteros) para no perder precisión
-# =========================================================
 class BaseDatos:
 
     def __init__(self, archivo="banco.db"):
@@ -53,7 +46,7 @@ class BaseDatos:
     def ultimo_numero(self):
         fila = self.conexion.execute(
             "SELECT MAX(CAST(numero AS INTEGER)) FROM cuentas "
-            "WHERE length(numero) <= 4").fetchone()  # ignora números largos de versiones anteriores
+            "WHERE length(numero) <= 4").fetchone()  
         return fila[0] or 0
 
     def obtener_cuenta(self, numero):
@@ -69,8 +62,7 @@ class BaseDatos:
             (patron, patron)).fetchall()
 
     def registrar_movimiento(self, numero, tipo, centavos):
-        """Actualiza el saldo y guarda el movimiento en UNA sola transacción.
-        Si algo falla se hace rollback: saldo e historial quedan intactos."""
+
         fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         cur = self.conexion.cursor()
         try:
@@ -104,9 +96,7 @@ class BaseDatos:
         self.conexion.close()
 
 
-# =========================================================
-# REGLAS BANCARIAS (validaciones y operaciones)
-# =========================================================
+
 class Banco:
 
     def __init__(self, base_datos):
@@ -122,7 +112,7 @@ class Banco:
         return nombre
 
     def validar_importe(self, texto):
-        """Devuelve el importe en centavos. Acepta 1000, 350.50, $1,000.00"""
+
         texto = texto.strip().lstrip("$").strip()
         if not re.fullmatch(r"(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?", texto):
             raise ErrorBancario(
@@ -135,12 +125,12 @@ class Banco:
     def abrir_cuenta(self, titular):
         nombre = self.validar_titular(titular)
         for _ in range(20):
-            numero = f"{self.bd.ultimo_numero() + 1:04d}"  # 0001, 0002, ...
+            numero = f"{self.bd.ultimo_numero() + 1:04d}"
             try:
                 self.bd.insertar_cuenta(numero, nombre)
                 return numero, nombre
             except sqlite3.IntegrityError:
-                continue  # número ocupado: se intenta con el siguiente
+                continue
         raise ErrorBancario("No se pudo generar un número de cuenta único.")
 
     def obtener_cuenta(self, numero):
