@@ -8,7 +8,7 @@ Aplicación de escritorio en **Python + Tkinter + SQLite** para abrir cuentas, d
 |---|---|
 | `banco.py` | Programa completo (se ejecuta con `python banco.py`) |
 | `schema.sql` | Estructura de la base de datos (la app también la crea sola) |
-| `Guia_Manual_y_Pruebas_Sistema_Bancario.docx` | Guía de instalación, manual de usuario y evidencia de pruebas |
+| `Guia manual-pruebas.docx` | Guía de instalación, manual de usuario y evidencia de pruebas |
 
 ## Diseño orientado a objetos (en `banco.py`)
 
